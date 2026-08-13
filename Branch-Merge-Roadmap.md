@@ -39,7 +39,7 @@ cross-track landing sequence this roadmap exists to coordinate.
 
 | Track | Issue | Branch | vs main | Status (see board) | Blocker | Order |
 |---|---|---|---|---|---|---|
-| Jupyter → operations refactor | [#68](https://github.com/slaclab/warm-tdm/issues/68) | `wtj-refactor` | +74/−1 | `pre-release` merged in (2026-08-10); Task 4 next | analog-bench tune (internal) | **next** |
+| Jupyter → operations refactor | [#68](https://github.com/slaclab/warm-tdm/issues/68) | `wtj-refactor` | +74/−1 | in [PR #78](https://github.com/slaclab/warm-tdm/pull/78), open — pending hardware validation; SW TES-bias generator split out to [PR #79](https://github.com/slaclab/warm-tdm/pull/79) (#55) | analog-bench tune (internal) | **next** |
 | maxRows → tree sizing (firmware half) | [#73](https://github.com/slaclab/warm-tdm/issues/73) | — | — | design agreed; needs FW + wire-up | expose `ROW_ADDR_BITS_G` register | with Track C |
 | Ad9681 DDR ADC readout | [#69](https://github.com/slaclab/warm-tdm/issues/69) | `test-ad9681-ddr` | +4/−1 | code done (2026-08-06) | **surf release** (external) | parallel |
 | Floating-point PID firmware | [#70](https://github.com/slaclab/warm-tdm/issues/70) | `cleanup` / `fp-pid` / `fp-dsp` | large | untested | HW validation + merge from `main` | last (own track) |
