@@ -9,6 +9,15 @@ is its remaining gate. **Track:** Firmware (with a committed SW mitigation).
 
 ← back to [Hardware Verification](Hardware-Verification)
 
+> **Helper script:** `software/scripts/hwtest/verify_stop_and_zero.py` automates
+> the readback half — set nonzero → run → `stop_and_zero` → assert
+> `DacCurrentNow ≈ 0` across N cycles.
+> ```bash
+> python verify_stop_and_zero.py --host localhost --port 9099 --cycles 5
+> ```
+> A readback of 0 is necessary but **not** sufficient — the load-board DMM
+> confirmation (Part 2) is what closes Issue #32 and stays manual.
+
 ## What we are verifying
 
 Writing a force/override value to a fast DAC (`Sq1FbForceCurrent`,

@@ -5,6 +5,14 @@
 
 ← back to [Hardware Verification](Hardware-Verification)
 
+> **Helper script:** `software/scripts/hwtest/verify_dead_masks.py` automates
+> this whole procedure (baseline → apply masks → masked → compare) and prints a
+> PASS/FAIL. It is fully software-verifiable — no instrument needed.
+> ```bash
+> python verify_dead_masks.py --host localhost --port 9099 --cols c4r3,c4r19,c5r58
+> ```
+> The manual steps below explain what it does and how to isolate a failure.
+
 ## What we are verifying
 
 Dead-channel masking is supposed to remove *only* the channels you name from the

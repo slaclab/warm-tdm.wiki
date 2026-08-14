@@ -22,6 +22,12 @@ update the board, not this page.
 > is the durable *what/why*; a PR is one *how*). See
 > [AGENTS.md](https://github.com/slaclab/warm-tdm/blob/main/AGENTS.md).
 
+> **Helper scripts:** the *software-observable* parts of some procedures are
+> automated in `software/scripts/hwtest/` (on `wtj-refactor`) — they run the
+> steps a host can judge on its own and print a PASS/FAIL checklist. Where one
+> exists it is called out at the top of the subpage. Anything needing an
+> instrument (a DMM on a load board, a scope) stays a manual step.
+
 ## Worklist
 
 | Item | Title | Subpage | Kind |

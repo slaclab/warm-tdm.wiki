@@ -6,6 +6,16 @@ check health of the fiber link?).
 
 ← back to [Hardware Verification](Hardware-Verification)
 
+> **Helper script:** `software/scripts/hwtest/check_link_health.py` automates the
+> counter read/poll and doubles as the `check_link_health` helper this issue
+> asks for.
+> ```bash
+> python check_link_health.py --host localhost --port 9099 --seconds 30
+> # while perturbing the fiber (Part 2), invert the verdict:
+> python check_link_health.py --host localhost --port 9099 --expect-faults
+> ```
+> Inducing the actual fiber fault (Part 2) is still manual.
+
 ## What we are verifying
 
 UIUC saw intermittent issues suspected to be a bad fiber connection, and asked
