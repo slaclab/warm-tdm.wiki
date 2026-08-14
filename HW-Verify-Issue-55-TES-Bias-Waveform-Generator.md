@@ -1,7 +1,9 @@
 # HW Verify — Issue #55 / PR #79: Software TES bias waveform generator
 
-**Item:** Issue #55 (Feature request: add TES bias waveform generator in
-software), delivered by PR #79 (Add software TES bias waveform generator).
+**Item:** [Issue #55](https://github.com/slaclab/warm-tdm/issues/55) (Feature
+request: add TES bias waveform generator in software), delivered by
+[PR #79](https://github.com/slaclab/warm-tdm/pull/79) (Add software TES bias
+waveform generator).
 **Board status:** Needs HW Test · **Track:** Software · **Priority:** P0.
 PR #79 is *ready pending hardware testing*.
 

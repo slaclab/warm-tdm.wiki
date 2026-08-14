@@ -1,6 +1,7 @@
 # HW Verify — Issue #50: How to check health of the fiber link
 
-**Item:** Issue #50 (How to check health of the fiber link?).
+**Item:** [Issue #50](https://github.com/slaclab/warm-tdm/issues/50) (How to
+check health of the fiber link?).
 **Board status:** Needs HW Test · **Track:** Firmware · **Priority:** P1.
 
 ← back to [Hardware Verification](Hardware-Verification)

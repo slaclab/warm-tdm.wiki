@@ -1,7 +1,8 @@
 # HW Verify — Issue #36: SSA-curve discontinuities from front-end gain model
 
-**Item:** Issue #36 (Discontinuities in SSA curves due to error in front-end gain
-calibration for standard column-module loading).
+**Item:** [Issue #36](https://github.com/slaclab/warm-tdm/issues/36)
+(Discontinuities in SSA curves due to error in front-end gain calibration for
+standard column-module loading).
 **Board status:** Needs HW Test · **Track:** Software · **Priority:** P1.
 
 ← back to [Hardware Verification](Hardware-Verification)

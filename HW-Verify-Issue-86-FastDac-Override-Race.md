@@ -1,7 +1,9 @@
 # HW Verify — Issue #86: FastDacDriver override-write race (confirm the `stop_and_zero` fix)
 
-**Item:** Issue #86 (FastDacDriver drops force/override DAC writes issued outside
-IDLE — one-shot race). Also closes the loop on Issue #32 (SW zero'ing function).
+**Item:** [Issue #86](https://github.com/slaclab/warm-tdm/issues/86)
+(FastDacDriver drops force/override DAC writes issued outside IDLE — one-shot
+race). Also closes the loop on
+[Issue #32](https://github.com/slaclab/warm-tdm/issues/32) (SW zero'ing function).
 **Board status:** the software fix is committed on `wtj-refactor`; this bench pass
 is its remaining gate. **Track:** Firmware (with a committed SW mitigation).
 

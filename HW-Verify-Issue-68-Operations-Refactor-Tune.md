@@ -1,7 +1,9 @@
 # HW Verify — Issue #68 / PR #78: Operations refactor — analog-bench tune
 
-**Item:** Issue #68 (Refactor Jupyter notebook utilities into
-`warm_tdm_api.operations`), delivered by PR #78 (supersedes PR #61).
+**Item:** [Issue #68](https://github.com/slaclab/warm-tdm/issues/68) (Refactor
+Jupyter notebook utilities into `warm_tdm_api.operations`), delivered by
+[PR #78](https://github.com/slaclab/warm-tdm/pull/78) (supersedes
+[PR #61](https://github.com/slaclab/warm-tdm/pull/61)).
 **Board status:** In Progress; the one internal gate before merge is
 **analog-bench validation** — a real tune on SQUIDs through the new API.
 **Track:** Software · **Priority:** P0.

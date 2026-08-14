@@ -1,6 +1,7 @@
 # HW Verify — Issue #69: Adopt surf Ad9681 DDR ADC readout modules
 
-**Item:** Issue #69 (Adopt surf Ad9681 DDR ADC readout modules).
+**Item:** [Issue #69](https://github.com/slaclab/warm-tdm/issues/69) (Adopt surf
+Ad9681 DDR ADC readout modules).
 **Board status:** Needs HW Test · **Track:** DDR readout · **Priority:** P0.
 Branch `test-ad9681-ddr` (+4/−1 vs. main).
 

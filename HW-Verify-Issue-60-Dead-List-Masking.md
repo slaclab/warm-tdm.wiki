@@ -1,6 +1,6 @@
 # HW Verify — Issue #60: Dead-list masking drops the wrong channels
 
-**Item:** Issue #60 (Dead list bug).
+**Item:** [Issue #60](https://github.com/slaclab/warm-tdm/issues/60) (Dead list bug).
 **Board status:** Needs HW Test · **Track:** Software · **Priority:** P1.
 
 ← back to [Hardware Verification](Hardware-Verification)

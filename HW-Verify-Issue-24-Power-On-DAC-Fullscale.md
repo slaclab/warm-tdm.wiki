@@ -1,7 +1,8 @@
 # HW Verify — Issue #24: RS/SQ1FB/SQ1B/SSAFB power on at full scale
 
-**Item:** Issue #24 (RS, SQ1FB, SQ1B, and SSAFB signals power on outputting at
-full scale; RS opposite polarity wrt column module signals).
+**Item:** [Issue #24](https://github.com/slaclab/warm-tdm/issues/24) (RS, SQ1FB,
+SQ1B, and SSAFB signals power on outputting at full scale; RS opposite polarity
+wrt column module signals).
 **Board status:** Needs HW Test · **Track:** Firmware · **Priority:** P1.
 
 ← back to [Hardware Verification](Hardware-Verification)
