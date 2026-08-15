@@ -1,6 +1,6 @@
 # Warm-TDM branch merge roadmap
 
-Last updated: 2026-08-15 (rtl-cocotb-regression added)
+Last updated: 2026-08-15 (rtl-cocotb-regression + full branch triage sweep)
 
 A single cross-track view of every active development track and the order to
 land them. This roadmap coordinates work *across* branches, so it lives here on
@@ -43,7 +43,7 @@ cross-track landing sequence this roadmap exists to coordinate.
 | maxRows → tree sizing (firmware half) | [#73](https://github.com/slaclab/warm-tdm/issues/73) | — | — | design agreed; needs FW + wire-up | expose `ROW_ADDR_BITS_G` register | with Track C |
 | Ad9681 DDR ADC readout | [#69](https://github.com/slaclab/warm-tdm/issues/69) | `test-ad9681-ddr` | +4/−1 | code done (2026-08-06) | **surf release** (external) | parallel |
 | Floating-point PID firmware | [#70](https://github.com/slaclab/warm-tdm/issues/70) | `cleanup` / `fp-pid` | large | untested | HW validation + merge from `main` | last (own track) |
-| RTL cocotb/GHDL regression framework | _(no issue yet)_ | `rtl-cocotb-regression` | +169/−0 | `AdcDsp` bench GREEN 5/5 under GHDL; `AdcDspFp` bench authored, SKIPPED (needs VCS + compiled FP-IP sim libs) | FP bench needs a VCS run with Vivado FP-IP sim libs | with #70 |
+| RTL cocotb/GHDL regression framework | [#90](https://github.com/slaclab/warm-tdm/issues/90) | `rtl-cocotb-regression` | +169/−0 | `AdcDsp` bench GREEN 5/5 under GHDL; `AdcDspFp` bench authored, SKIPPED (needs VCS + compiled FP-IP sim libs) | FP bench needs a VCS run with Vivado FP-IP sim libs | with #70 |
 
 ## Cross-track decisions (the "why")
 
@@ -87,8 +87,8 @@ branches and issue cards can't represent.
   sim libs). The two RTL sim-friendliness edits (`SIMULATION_G` + inferred-vs-xpm
   FIFO `SYNTH_MODE_G` on `AdcDsp`/`AdcDspFp`; hardware still defaults to `xpm`)
   are the only source changes; the framework is otherwise additive. Coordinates
-  with **#70** (it tests that firmware) but has **no tracking issue yet** — worth
-  opening one so the regression capability isn't lost behind the FP-PID track.
+  with **#70** (it tests that firmware) and is tracked on its own as **#90** so
+  the regression capability isn't lost behind the FP-PID track.
   Status doc: `docs/_meta/rtl_regression_progress.md` on that branch.
 
 ## Reference branches (keep, never merge)
@@ -127,6 +127,37 @@ merged to `main`. Not triage candidates — leave them alone.
 - Which board is on the bench (→ validates `maxRows` 256 vs 32 for #68 / #73).
 - Confirm the target-cleanup Vivado 2024.1 build actually ran before relying on
   `main` for firmware.
-- **Stale/other branches to triage later** (not part of this roadmap):
-  `row-v2`, `adc-delay`, `pwr-sync`, `pydm-widgets`, `fpga-board-dev`,
-  and the rest of the long branch list. Decide keep / merge / delete for each.
+## Branch triage (swept 2026-08-15)
+
+Full sweep to confirm every branch is either issue-tracked, roadmap-tracked as
+no-merge, an open PR, or a safe delete. Result: no uncaptured work remains.
+
+**Uncaptured work still needing disposition:**
+- `wafer-select-idea` (local-only, not on origin) — wafer-select row-DAC
+  addressing (`NUM_WAFERS`/`NUM_BOARDS` generics on the *old* `RowDacDriver.vhd`).
+  No issue yet; recent (Jan 2026). Decide: file an issue + push to origin, or
+  drop. **The only local-only branch carrying unique work.**
+- `adc-delay` (origin) — ADC/timing FIR delay-matching WIP (empirical
+  `TimingDelay` 20→27); ~1yr stale, `DataPath` reworked since. Capture the
+  timing-alignment insight in an issue if still relevant, else delete.
+- `maint/repo-hygiene-2026` (origin) — LICENSE year 2026 + Actions SHA-pinning;
+  trivial, cherry-pick or one-line issue, then delete.
+
+**Safe to delete (merged / superseded / dead):**
+- Merged into `main`: `fpga-board-dev`, `add_data_path_emulator` (both 0 ahead).
+- Merged into `pre-release` (delete after promotion): `cleanup-sw`,
+  `dup-legends`, `fix_release_gh_actions`, `fix-warmtdm-emulate-import`,
+  `retire-warmtdm-emulate`.
+- Superseded, retire on their PR merge: `wtj`, `wtj-cleanup-sw` (⊂ `wtj-refactor`/#78).
+- Already deleted this pass: `pwr-sync` (⊂ `cleanup` TimingTx), `fp-dsp`
+  (⊂ `artix-us` + captured FP-PID), `pid-fixes` (→ `rtl-cocotb-regression`),
+  `c01_fll`, `row-v2`, `pydm-widgets`, and the old fully-merged locals.
+
+**Keep, not feature branches:** `gh-pages` (docs-publishing target).
+
+## Open items
+
+- Which board is on the bench (→ validates `maxRows` 256 vs 32 for #68 / #73).
+- Confirm the target-cleanup Vivado 2024.1 build actually ran before relying on
+  `main` for firmware.
+- Decide `wafer-select-idea` / `adc-delay` / `maint/repo-hygiene-2026` (above).
