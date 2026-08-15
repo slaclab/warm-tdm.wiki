@@ -1,6 +1,6 @@
 # Warm-TDM branch merge roadmap
 
-Last updated: 2026-08-10
+Last updated: 2026-08-14
 
 A single cross-track view of every active development track and the order to
 land them. This roadmap coordinates work *across* branches, so it lives here on
@@ -77,11 +77,21 @@ branches and issue cards can't represent.
   firmware intent is captured in #70.
 - `test-ad9681-ddr` branches off `main` (`8341626`), +4/−1, independent of #68.
 
+## Reference branches (keep, never merge)
+
+Branches deliberately kept as a permanent reference but that will **not** be
+merged to `main`. Not triage candidates — leave them alone.
+
+- **`vesper`** — one-off test project (Vesper/Boreas amplifier column-board
+  variant): device driver, SA bias/offset variant, Boreas config + aux-DAC
+  wiring, amp-model→config linkage. Kept for reference; **never merges to main**.
+  Not tracked by any issue by design.
+
 ## Open items
 
 - Which board is on the bench (→ validates `maxRows` 256 vs 32 for #68 / #73).
 - Confirm the target-cleanup Vivado 2024.1 build actually ran before relying on
   `main` for firmware.
 - **Stale/other branches to triage later** (not part of this roadmap):
-  `row-v2`, `adc-delay`, `pwr-sync`, `vesper`, `pydm-widgets`, `fpga-board-dev`,
+  `row-v2`, `adc-delay`, `pwr-sync`, `pydm-widgets`, `fpga-board-dev`,
   and the rest of the long branch list. Decide keep / merge / delete for each.
