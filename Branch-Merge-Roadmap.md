@@ -142,7 +142,8 @@ no-merge, an open PR, or a safe delete. Result: **no uncaptured work remains.**
   **deleted** 2026-08-15.
 - `maint/repo-hygiene-2026` — LICENSE year 2026 + Actions SHA-pinning. Rebuilt on
   current `pre-release` (the branch predated the `gen_release` job and no longer
-  merged) as **PR #92**; stale branch **deleted** 2026-08-15.
+  merged) as **PR #92 — merged to `pre-release` 2026-08-15**; both the stale and
+  rebuilt branches **deleted**.
 
 **Safe to delete (merged / superseded / dead):**
 - Merged into `main`: `fpga-board-dev`, `add_data_path_emulator` (both 0 ahead).
@@ -152,7 +153,7 @@ no-merge, an open PR, or a safe delete. Result: **no uncaptured work remains.**
 - Superseded, retire on their PR merge: `wtj`, `wtj-cleanup-sw` (⊂ `wtj-refactor`/#78).
 - Already deleted this pass: `pwr-sync` (⊂ `cleanup` TimingTx), `fp-dsp`
   (⊂ `artix-us` + captured FP-PID), `pid-fixes` (→ `rtl-cocotb-regression`),
-  `wafer-select-idea`, `adc-delay`, `maint/repo-hygiene-2026` (→ PR #92),
+  `wafer-select-idea`, `adc-delay`, `maint/repo-hygiene-2026` (→ PR #92, merged),
   `c01_fll`, `row-v2`, `pydm-widgets`, and the old fully-merged locals.
 
 **Keep, not feature branches:** `gh-pages` (docs-publishing target).
