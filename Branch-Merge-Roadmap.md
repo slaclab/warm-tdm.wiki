@@ -1,6 +1,6 @@
 # Warm-TDM branch merge roadmap
 
-Last updated: 2026-08-15
+Last updated: 2026-08-15 (rtl-cocotb-regression added)
 
 A single cross-track view of every active development track and the order to
 land them. This roadmap coordinates work *across* branches, so it lives here on
@@ -43,6 +43,7 @@ cross-track landing sequence this roadmap exists to coordinate.
 | maxRows → tree sizing (firmware half) | [#73](https://github.com/slaclab/warm-tdm/issues/73) | — | — | design agreed; needs FW + wire-up | expose `ROW_ADDR_BITS_G` register | with Track C |
 | Ad9681 DDR ADC readout | [#69](https://github.com/slaclab/warm-tdm/issues/69) | `test-ad9681-ddr` | +4/−1 | code done (2026-08-06) | **surf release** (external) | parallel |
 | Floating-point PID firmware | [#70](https://github.com/slaclab/warm-tdm/issues/70) | `cleanup` / `fp-pid` | large | untested | HW validation + merge from `main` | last (own track) |
+| RTL cocotb/GHDL regression framework | _(no issue yet)_ | `rtl-cocotb-regression` | +169/−0 | `AdcDsp` bench GREEN 5/5 under GHDL; `AdcDspFp` bench authored, SKIPPED (needs VCS + compiled FP-IP sim libs) | FP bench needs a VCS run with Vivado FP-IP sim libs | with #70 |
 
 ## Cross-track decisions (the "why")
 
@@ -77,6 +78,18 @@ branches and issue cards can't represent.
   (The former `fp-dsp` branch also held this FP-PID lineage; it was deleted
   2026-08-15 — see Reference branches for its AU25P remainder, now on `artix-us`.)
 - `test-ad9681-ddr` branches off `main` (`8341626`), +4/−1, independent of #68.
+- `rtl-cocotb-regression` (+169 vs `main`, +1 vs `cleanup`) is the **successor to
+  the deleted `pid-fixes`** — the Python-first cocotb/GHDL RTL unit-test
+  framework, salvaged and re-based onto the current `fp-pid`/accumulator-split
+  firmware. It adds a repo-root regression harness (`Makefile`, `ruckus.tcl`,
+  `pytest.ini`, `scripts/`, `tests/`) and cocotb wrappers for `AdcDsp` (green,
+  5/5 under GHDL) and `AdcDspFp` (authored; needs VCS + compiled Vivado FP-IP
+  sim libs). The two RTL sim-friendliness edits (`SIMULATION_G` + inferred-vs-xpm
+  FIFO `SYNTH_MODE_G` on `AdcDsp`/`AdcDspFp`; hardware still defaults to `xpm`)
+  are the only source changes; the framework is otherwise additive. Coordinates
+  with **#70** (it tests that firmware) but has **no tracking issue yet** — worth
+  opening one so the regression capability isn't lost behind the FP-PID track.
+  Status doc: `docs/_meta/rtl_regression_progress.md` on that branch.
 
 ## Reference branches (keep, never merge)
 
