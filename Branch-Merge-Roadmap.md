@@ -1,6 +1,6 @@
 # Warm-TDM branch merge roadmap
 
-Last updated: 2026-08-14
+Last updated: 2026-08-15
 
 A single cross-track view of every active development track and the order to
 land them. This roadmap coordinates work *across* branches, so it lives here on
@@ -86,6 +86,27 @@ merged to `main`. Not triage candidates — leave them alone.
   variant): device driver, SA bias/offset variant, Boreas config + aux-DAC
   wiring, amp-model→config linkage. Kept for reference; **never merges to main**.
   Not tracked by any issue by design.
+- **`fp-dsp`** (superset of `artix-us`; `artix-us` is redundant, 0 unique
+  commits) — exploration of an **Artix UltraScale+ (AU25P)** column-board
+  firmware design: how it would fit and its power draw. **No board currently
+  uses this chip**; one is expected eventually (years out), so the work is kept
+  for reference and **does not merge to main as-is**. Status per
+  [docs/plans/artix-usp-port/PROGRESS.md](https://github.com/slaclab/warm-tdm/blob/fp-dsp/docs/plans/artix-usp-port/PROGRESS.md):
+  compiles end-to-end, clock tree structurally complete, but **timing closure
+  not achieved** on `ColumnAu25p`. Also carries a power-strategy-exploration
+  Vivado multi-run harness (`power_explore.tcl`), distinct from `cleanup`'s
+  SAIF-based power flow.
+  - The floating-point-PID half of this branch is **not** unique to it — it is
+    captured in `cleanup` / #70 (this branch holds the earlier lineage).
+  - **Extractable pieces worth considering for mainline later** (neither
+    currently planned; both would pay off only when a second FPGA architecture
+    is actually on the roadmap):
+    - **Platform-split RTL** — `{7s,Usp}` variants of ClockDist / Timing
+      Ser-Des / Timing Tx-Rx PHY / EthPhy / PgpPhy (+ `PgpRingRouter`). Sets a
+      better foundation for supporting other architectures; merge undecided.
+    - **XDC restructure**, particularly the `1g` / `10g` constraint split
+      (`WarmTdmCore2_{7s,usp,1g,10g}.xdc`) — potentially worth merging to
+      mainline on its own, independent of the AU25P chip.
 
 ## Open items
 
