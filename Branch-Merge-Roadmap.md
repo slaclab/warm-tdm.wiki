@@ -1,6 +1,6 @@
 # Warm-TDM branch merge roadmap
 
-Last updated: 2026-08-15 (rtl-cocotb-regression + full branch triage sweep)
+Last updated: 2026-08-15 (branch triage complete — no uncaptured work remains)
 
 A single cross-track view of every active development track and the order to
 land them. This roadmap coordinates work *across* branches, so it lives here on
@@ -122,26 +122,27 @@ merged to `main`. Not triage candidates — leave them alone.
       (`WarmTdmCore2_{7s,usp,1g,10g}.xdc`) — potentially worth merging to
       mainline on its own, independent of the AU25P chip.
 
-## Open items
-
-- Which board is on the bench (→ validates `maxRows` 256 vs 32 for #68 / #73).
-- Confirm the target-cleanup Vivado 2024.1 build actually ran before relying on
-  `main` for firmware.
 ## Branch triage (swept 2026-08-15)
 
 Full sweep to confirm every branch is either issue-tracked, roadmap-tracked as
-no-merge, an open PR, or a safe delete. Result: no uncaptured work remains.
+no-merge, an open PR, or a safe delete. Result: **no uncaptured work remains.**
 
-**Uncaptured work still needing disposition:**
-- `wafer-select-idea` (local-only, not on origin) — wafer-select row-DAC
-  addressing (`NUM_WAFERS`/`NUM_BOARDS` generics on the *old* `RowDacDriver.vhd`).
-  No issue yet; recent (Jan 2026). Decide: file an issue + push to origin, or
-  drop. **The only local-only branch carrying unique work.**
-- `adc-delay` (origin) — ADC/timing FIR delay-matching WIP (empirical
-  `TimingDelay` 20→27); ~1yr stale, `DataPath` reworked since. Capture the
-  timing-alignment insight in an issue if still relevant, else delete.
-- `maint/repo-hygiene-2026` (origin) — LICENSE year 2026 + Actions SHA-pinning;
-  trivial, cherry-pick or one-line issue, then delete.
+**Resolved this pass (were the last uncaptured items):**
+- `wafer-select-idea` (local-only) — wafer-select row-DAC addressing on the
+  *old* `RowDacDriver.vhd` (superseded by `RowDacDriver2`). No longer relevant;
+  **deleted** 2026-08-15.
+- `adc-delay` — ADC/timing FIR delay-matching WIP. Its structural work (routing
+  timing sidebands through the FIR to keep filtered ADC data phase-aligned) is
+  already implemented, more efficiently, in `cleanup`: `cleanup` routes only the
+  15 fast per-sample marker bits + `sq1FbDac` through the FIR and splices the
+  slow fields from the coarse `TimingDelay`, whereas `adc-delay` pushed the full
+  259-bit `LocalTimingType` through all 8 filters (~17× the sideband cost). The
+  only non-captured detail was the empirical `DELAY_G` value (20→27), which
+  `cleanup` re-tuned to 55 for its reworked pipeline anyway. Nothing to salvage;
+  **deleted** 2026-08-15.
+- `maint/repo-hygiene-2026` — LICENSE year 2026 + Actions SHA-pinning. Rebuilt on
+  current `pre-release` (the branch predated the `gen_release` job and no longer
+  merged) as **PR #92**; stale branch **deleted** 2026-08-15.
 
 **Safe to delete (merged / superseded / dead):**
 - Merged into `main`: `fpga-board-dev`, `add_data_path_emulator` (both 0 ahead).
@@ -151,6 +152,7 @@ no-merge, an open PR, or a safe delete. Result: no uncaptured work remains.
 - Superseded, retire on their PR merge: `wtj`, `wtj-cleanup-sw` (⊂ `wtj-refactor`/#78).
 - Already deleted this pass: `pwr-sync` (⊂ `cleanup` TimingTx), `fp-dsp`
   (⊂ `artix-us` + captured FP-PID), `pid-fixes` (→ `rtl-cocotb-regression`),
+  `wafer-select-idea`, `adc-delay`, `maint/repo-hygiene-2026` (→ PR #92),
   `c01_fll`, `row-v2`, `pydm-widgets`, and the old fully-merged locals.
 
 **Keep, not feature branches:** `gh-pages` (docs-publishing target).
@@ -160,4 +162,3 @@ no-merge, an open PR, or a safe delete. Result: no uncaptured work remains.
 - Which board is on the bench (→ validates `maxRows` 256 vs 32 for #68 / #73).
 - Confirm the target-cleanup Vivado 2024.1 build actually ran before relying on
   `main` for firmware.
-- Decide `wafer-select-idea` / `adc-delay` / `maint/repo-hygiene-2026` (above).
