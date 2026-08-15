@@ -42,7 +42,7 @@ cross-track landing sequence this roadmap exists to coordinate.
 | Jupyter → operations refactor | [#68](https://github.com/slaclab/warm-tdm/issues/68) | `wtj-refactor` | +74/−1 | in [PR #78](https://github.com/slaclab/warm-tdm/pull/78), open — pending hardware validation; SW TES-bias generator split out to [PR #79](https://github.com/slaclab/warm-tdm/pull/79) (#55) | analog-bench tune (internal) | **next** |
 | maxRows → tree sizing (firmware half) | [#73](https://github.com/slaclab/warm-tdm/issues/73) | — | — | design agreed; needs FW + wire-up | expose `ROW_ADDR_BITS_G` register | with Track C |
 | Ad9681 DDR ADC readout | [#69](https://github.com/slaclab/warm-tdm/issues/69) | `test-ad9681-ddr` | +4/−1 | code done (2026-08-06) | **surf release** (external) | parallel |
-| Floating-point PID firmware | [#70](https://github.com/slaclab/warm-tdm/issues/70) | `cleanup` / `fp-pid` / `fp-dsp` | large | untested | HW validation + merge from `main` | last (own track) |
+| Floating-point PID firmware | [#70](https://github.com/slaclab/warm-tdm/issues/70) | `cleanup` / `fp-pid` | large | untested | HW validation + merge from `main` | last (own track) |
 
 ## Cross-track decisions (the "why")
 
@@ -71,10 +71,11 @@ branches and issue cards can't represent.
   `wtj-refactor` (`0491e7b`). Retire it (on #68 merge).
 - `cleanup`'s *software* refactor now lives in `wtj-refactor`. What remains
   unique to `cleanup` is **untested firmware** (AdcDspFp FP PID rewrite,
-  accumulator split) — the same intent as `fp-pid`/`fp-dsp` (Track C, #70) and
-  the [docs/plans/fp-dsp-pid/](https://github.com/slaclab/warm-tdm/tree/main/docs/plans/fp-dsp-pid)
-  + `pipelined-dsp-accumulator` plans on that branch. Retire `cleanup` once its
-  firmware intent is captured in #70.
+  accumulator split) — the same intent as `fp-pid` (Track C, #70) and
+  the `docs/plans/fp-dsp-pid/` + `pipelined-dsp-accumulator` plans on that
+  branch. Retire `cleanup` once its firmware intent is captured in #70.
+  (The former `fp-dsp` branch also held this FP-PID lineage; it was deleted
+  2026-08-15 — see Reference branches for its AU25P remainder, now on `artix-us`.)
 - `test-ad9681-ddr` branches off `main` (`8341626`), +4/−1, independent of #68.
 
 ## Reference branches (keep, never merge)
@@ -86,18 +87,18 @@ merged to `main`. Not triage candidates — leave them alone.
   variant): device driver, SA bias/offset variant, Boreas config + aux-DAC
   wiring, amp-model→config linkage. Kept for reference; **never merges to main**.
   Not tracked by any issue by design.
-- **`fp-dsp`** (superset of `artix-us`; `artix-us` is redundant, 0 unique
-  commits) — exploration of an **Artix UltraScale+ (AU25P)** column-board
+- **`artix-us`** — exploration of an **Artix UltraScale+ (AU25P)** column-board
   firmware design: how it would fit and its power draw. **No board currently
   uses this chip**; one is expected eventually (years out), so the work is kept
   for reference and **does not merge to main as-is**. Status per
-  [docs/plans/artix-usp-port/PROGRESS.md](https://github.com/slaclab/warm-tdm/blob/fp-dsp/docs/plans/artix-usp-port/PROGRESS.md):
+  [docs/plans/artix-usp-port/PROGRESS.md](https://github.com/slaclab/warm-tdm/blob/artix-us/docs/plans/artix-usp-port/PROGRESS.md):
   compiles end-to-end, clock tree structurally complete, but **timing closure
   not achieved** on `ColumnAu25p`. Also carries a power-strategy-exploration
   Vivado multi-run harness (`power_explore.tcl`), distinct from `cleanup`'s
   SAIF-based power flow.
-  - The floating-point-PID half of this branch is **not** unique to it — it is
-    captured in `cleanup` / #70 (this branch holds the earlier lineage).
+  - The now-retired `fp-dsp` branch was `artix-us` **plus** the floating-point
+    PID lineage; that FP-PID work is captured in `cleanup` / #70, so `fp-dsp`
+    was deleted (2026-08-15) and `artix-us` is the sole home of the AU25P work.
   - **Extractable pieces worth considering for mainline later** (neither
     currently planned; both would pay off only when a second FPGA architecture
     is actually on the roadmap):
