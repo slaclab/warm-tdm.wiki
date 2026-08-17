@@ -25,6 +25,7 @@ pre-release
   └─ #78  wtj-refactor      Jupyter → warm_tdm_api.operations refactor   (#68)   [ready]
        └─ #87  fp-pid       Floating-point PID firmware                  (#70)   [draft]
             └─ #88  cleanup Resource-optimization RTL + legacy-Python removal    [draft]
+                 └─ channelization  Self-describing frames + channel cleanup (#82) [not started]
 ```
 
 - **#78 `wtj-refactor` → `pre-release`** (#68) — the operations refactor;
@@ -48,6 +49,7 @@ pre-release
 | Docker build option | — | [PR #58](https://github.com/slaclab/warm-tdm/pull/58) `docker` | open | — |
 | Setup instructions + CI python bump | — | [PR #74](https://github.com/slaclab/warm-tdm/pull/74) `basic_instructions` | open | — |
 | maxRows → tree sizing (firmware half) | [#73](https://github.com/slaclab/warm-tdm/issues/73) | — (no branch yet) | design agreed; needs FW | expose `ROW_ADDR_BITS_G` register |
+| Self-describing data frames + channel-layout cleanup | [#82](https://github.com/slaclab/warm-tdm/issues/82) | `channelization` (off `cleanup`) | worktree created 2026-08-17; work not yet started | rides the FP-PID + resource-cleanup HW gate (see decision below) |
 
 `rtl-cocotb-regression` rides on the `fp-pid` firmware it tests (Python-first
 cocotb/GHDL harness; its only RTL edits are the `SIMULATION_G` inferred-vs-`xpm`
@@ -89,6 +91,22 @@ triage. Leave them alone.
 - **`cleanup` is being split, not merged whole.** Its software half is already
   in `wtj-refactor`; its firmware remainder lands as #88 on top of #87. Once #88
   merges, `cleanup` is fully absorbed and retires.
+- **The channelization work (#82) is based on `cleanup`, not `wtj-refactor` or
+  `fp-pid`** (decided 2026-08-17). Its read-side code and design doc
+  (`operations/streamreader.py`, `DataChannelization.md`) exist only on the
+  `wtj-refactor`/`fp-pid`/`cleanup` line — never on `pre-release`/`main` — so
+  those two are not candidate bases. Among the three, `cleanup` is a superset of
+  `fp-pid` (it merged both `wtj-refactor` and `fp-pid` in) and is the only branch
+  that also carries the resource-optimization firmware the frame work interacts
+  with — notably `GEN_PID_DEBUG_G`, which is coupled to collapsing the eight
+  per-column PID-debug streams onto one tDest. Basing on `cleanup` means the RTL
+  frame-builder changes are designed against the *final* firmware shape rather
+  than an intermediate one, and #82 co-validates with the rest of the stack in a
+  single hardware pass. The cost: #82 inherits the whole FP-PID + resource track's
+  HW-validation gate and cannot reach `pre-release` until that clears. The
+  host-only file-channel namespacing fix has no firmware coupling and could be
+  cherry-picked earlier onto `wtj-refactor` if it is needed before the stack
+  lands. Feature branch `channelization` tops the PR stack above #88.
 
 ## Cleanup / retirement
 
