@@ -146,6 +146,12 @@ hardware — i.e. the ADC locks, delays tune, and channels stream sane values.
 - Muxed `setup_mux`+`take_data` (needs row boards) and a non-DDR regression
   comparison were deemed unnecessary to verify the readout swap and are not run.
 
+**Outstanding follow-up (load-board, no cryo):** run the **SA offset sweep**
+(`SaOffsetSweepProcess` / `ops.sa_offset` swept over SaBias) to further exercise
+the readout + offset-DAC path on this bench. SA offset is a DC null of `SaOutAdc`
+via the `SaOffset` DAC (no SQUID modulation needed), so it is verifiable on a
+load board. Not yet run.
+
 ## References
 
 - Issue #69 (diff scope + the surf-release blocker)
