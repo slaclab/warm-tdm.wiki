@@ -2,7 +2,23 @@
 
 **Item:** [Issue #50](https://github.com/slaclab/warm-tdm/issues/50) (How to
 check health of the fiber link?).
-**Board status:** Needs HW Test · **Track:** Firmware · **Priority:** P1.
+**Board status:** VERIFIED on a load board (2026-08) — healthy-link baseline and
+a deliberately induced fiber fault both register correctly via the host-side
+RSSI counters. · **Track:** Firmware · **Priority:** P1.
+
+> **Key finding — read the FPGA link counters from the HOST side, not over SRP.**
+> The obvious approach (poll the FPGA-side RSSI cores under
+> `ComCore.EthCore.{SRP_RSSI,Data_RSSI}`) **does not work for a link-health
+> check**: those registers are reached over SRP, which rides the very link under
+> test. During a real fiber drop the reads time out (the fault is unobservable
+> while it is happening), and the FPGA RSSI core **resets its counters on
+> reconnect** (deltas go negative). Use the **host-side rogue RSSI clients**
+> (`UdpRssiPack`: `HardwareGroup.SrpRssi` / `HardwareGroup.DataRssi`) instead —
+> their counters live in the local rogue process, need no fiber transaction, stay
+> readable through a link loss, and monotonically record it:
+> `rssiOpen` (link-up flag), `rssiDownCount` (increments per link-down — the
+> fault signal), `rssiDropCount`/`rssiRetranCount` (informational). The
+> `check_link_health.py` helper polls these.
 
 ← back to [Hardware Verification](Hardware-Verification)
 
@@ -107,18 +123,34 @@ Key PGP counters (`surf .../protocols/pgp/_Pgp2bAxi.py`, RO): link-ready boolean
 
 ## Pass criteria
 
-- [ ] RSSI (and/or PGP) counters read cleanly on a healthy link, baseline recorded.
-- [ ] A deliberately perturbed fiber makes the error/reconnect counters increment
-      and `ConnState`/`OpenConn` reflect the fault.
-- [ ] A documented minimal set of variables + interpretation, ready to wrap into
-      a link-health helper.
+- [x] Host-side RSSI client counters read cleanly on a healthy link, baseline
+      recorded. *(2026-08: `rssiOpen=True`, no `rssiDownCount` growth over 30 s.)*
+- [x] A deliberately perturbed fiber makes the counters register the fault.
+      *(2026-08: unseat/reseat during the poll → `rssiDownCount` +1 on both
+      SrpRssi and DataRssi, no register-timeout flood.)*
+- [x] A documented minimal set of variables + interpretation, wrapped into the
+      `check_link_health.py` helper. *(`rssiOpen` + `rssiDownCount` on the
+      host-side clients; see Key finding above.)*
 
 ## Record
 
-- Firmware build stamp + git hash, software commit, conda env:
-- Which cores were live (RSSI vs. PGP):
-- Baseline vs. during-fault counter values:
-- Proposed health-check variable set:
+**Load-board bench check — 2026-08:**
+- FW: `ColumnFpgaBoard325Coord10G`, git `e2f8ec52`, Vivado 2024.1. SW:
+  `wtj-refactor` (helper commit `086e73e`). conda env `warm-tdm-r615`.
+- Live source: **host-side RSSI clients** `HardwareGroup.SrpRssi` /
+  `HardwareGroup.DataRssi` (PGP core disabled). Negotiated `curMaxSegment=1024`,
+  `curMaxBuffers=8`.
+- Healthy baseline: `rssiOpen=True`, `rssiDownCount` flat over the poll window.
+- Induced fault (fiber unseat/reseat during a `--expect-faults` poll):
+  `rssiDownCount` +1 on both clients (also `rssiRetranCount` +14); helper PASSed,
+  and — unlike the FPGA-side approach — produced **no** `Timeout waiting for
+  register transaction` errors during the drop.
+- **Health-check variable set:** `rssiOpen` (up/down state, readable during a
+  drop) + `rssiDownCount` delta (link-loss events) on the host-side RSSI clients.
+  `rssiDropCount`/`rssiRetranCount` are informational (also grow under normal
+  register polling). FPGA-side RSSI cores are the wrong source (see Key finding).
+- Outcome: **#50 verified.** `check_link_health.py` is the deliverable
+  `check_link_health` helper the issue asked for.
 
 ## References
 

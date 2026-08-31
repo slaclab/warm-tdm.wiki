@@ -36,7 +36,7 @@ update the board, not this page.
 | Issue #86 | FastDacDriver drops force/override writes outside IDLE (also Issue #32) | [FastDac override race](HW-Verify-Issue-86-FastDac-Override-Race) | Confirm committed SW fix |
 | Issue #55 / PR #79 | Software TES bias waveform generator | [TES bias waveform generator](HW-Verify-Issue-55-TES-Bias-Waveform-Generator) | New feature, measure rate |
 | Issue #60 | Dead-list masking drops the wrong channels | [Dead-list masking](HW-Verify-Issue-60-Dead-List-Masking) | Bug fix / feature check |
-| Issue #50 | How to check health of the fiber link | [Fiber link health](HW-Verify-Issue-50-Fiber-Link-Health) | New diagnostic |
+| Issue #50 | How to check health of the fiber link | [Fiber link health](HW-Verify-Issue-50-Fiber-Link-Health) | ✅ VERIFIED on load board (2026-08) — host-side RSSI counters; `check_link_health.py` |
 | Issue #36 | SSA-curve discontinuities from front-end gain model | [SSA gain calibration](HW-Verify-Issue-36-SSA-Gain-Calibration) | Calibration check |
 | Issue #68 / PR #78 | Operations refactor — analog-bench tune | [Operations refactor tune](HW-Verify-Issue-68-Operations-Refactor-Tune) | Full-stack regression |
 | Issue #69 | Adopt surf Ad9681 DDR ADC readout | [Ad9681 DDR readout](HW-Verify-Issue-69-Ad9681-DDR-Readout) | ✅ VERIFIED on load board (2026-08) — ADC locks + streams via waveform capture |
