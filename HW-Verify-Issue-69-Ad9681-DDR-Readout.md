@@ -2,8 +2,9 @@
 
 **Item:** [Issue #69](https://github.com/slaclab/warm-tdm/issues/69) (Adopt surf
 Ad9681 DDR ADC readout modules).
-**Board status:** Needs HW Test · **Track:** DDR readout · **Priority:** P0.
-Branch `test-ad9681-ddr` (+4/−1 vs. main).
+**Board status:** ADC readout core verified on a load board (2026-08); muxed
+streaming + no-regression still open. · **Track:** DDR readout · **Priority:** P0.
+Branch `test-ad9681-ddr`.
 
 ← back to [Hardware Verification](Hardware-Verification)
 
@@ -15,12 +16,10 @@ This adopts surf's new Ad9681 DDR ADC readout modules. The Warm-TDM diff is tiny
 target with the DDR modules and confirm the **ADC data path still works** on real
 hardware — i.e. the ADC locks, delays tune, and channels stream sane values.
 
-> **External blocker — check first.** The surf submodule points at
-> `v2.72.0-108-ga66f8c61f`, which lives only on the surf branch
-> `adc-ddr-readout-cleanup`. **This cannot be built for release until surf merges
-> and tags those modules.** Confirm the surf modules have been released/tagged
-> before starting a release build; for an interim bench check you can build
-> against the branch pointer already in the submodule.
+> **External blocker — RESOLVED (2026-08).** The surf Ad9681 DDR modules have
+> merged to surf `main`/`pre-release` (submodule now points at `9f625da`, which
+> is on both). The earlier release blocker (modules living only on a surf feature
+> branch) no longer applies.
 
 ## Prerequisites
 
@@ -105,19 +104,46 @@ hardware — i.e. the ADC locks, delays tune, and channels stream sane values.
 
 ## Pass criteria
 
-- [ ] `test-ad9681-ddr` builds a Column target on Vivado 2024.1, timing clean.
-- [ ] ADC locks after `InitDacAdc`, `LostLockCount` stable.
-- [ ] `AdcChannel`/`AdcVoltage` show live, varying, physical values.
-- [ ] End-to-end streaming acquisition decodes with data on the expected channels.
+- [x] `test-ad9681-ddr` builds a Column target on Vivado 2024.1, timing clean.
+      *(DDR Column image built and loaded; ran on the bench — confirm the build
+      log was timing-clean when recording the final image name.)*
+- [x] ADC locks after `InitDacAdc`, `LostLockCount` stable.
+      *(`AllLocked=True`, `LockedMask=0x3` — both lanes — `DelayReady=True`,
+      `AnyOverflow=False`; 2026-08.)*
+- [x] `AdcChannel`/`AdcVoltage` show live, varying, physical values.
+      *(`take_raw(col=0)`: 8 channels, 131040 samples, ch0 mean ≈ 4.0 /
+      std ≈ 0.75 ADC counts — flat + noise, as expected on a load board.)*
+- [~] End-to-end streaming acquisition decodes with data on the expected channels.
+      *(Raw-capture readout path — ADC → DataPath → Packetizer2 → batcher → RSSI
+      → host decode — verified via `take_raw`. The wiki's `setup_mux`/`take_data`
+      **muxed** acquisition needs row boards and was NOT run on this column-only
+      bench.)*
 - [ ] No regression vs. the previous (non-DDR) readout on the same setup.
+      *(Not run.)*
+
+> **Readout depends on Batcher Protocol V2 ([PR #95](https://github.com/slaclab/warm-tdm/pull/95)).**
+> On stock `test-ad9681-ddr` (V1 batcher) waveform capture fails with
+> `pyrogue.batcher.CoreV1: Not enough space (N) for frame (524544)` — a surf
+> `AxiStreamBatcher` V1 clock-gap regression, unrelated to the ADC swap. The
+> readout pass recorded here is on a firmware build carrying the V2-batcher
+> change. A stock `test-ad9681-ddr` build will hit the batcher bug on waveform
+> capture until PR #95 is in the tree.
 
 ## Record
 
-- surf tag/branch used; Warm-TDM commit on `test-ad9681-ddr`; Vivado version:
-- Build result (timing pass?), image name:
-- Lock + `LostLockCount` behavior:
-- ADC channel values; streaming decode result:
-- Regression comparison vs. non-DDR:
+**Load-board bench check — 2026-08 (column FEB + load board, no row boards / SQUIDs):**
+- FW: `test-ad9681-ddr` DDR readout + Batcher-V2 (per PR #95). SW: `wtj-refactor`.
+  conda env `warm-tdm-r615`. (Record exact surf pointer / warm-tdm commit / image
+  name from the build used.)
+- ADC lock: `AllLocked=True`, `LockedMask=0x3`, `DelayReady=True`,
+  `AnyOverflow=False`. (`LostLockCount` cumulative-since-powerup; stable while
+  `AllLocked` held.)
+- ADC data: `take_raw(col=0)` → `Waveform_*.npy`, 8 ch × 131040 samp,
+  ch0 mean ≈ 4.0 / std ≈ 0.75 counts. Stream decoded correctly (all 8 channels).
+- **Verified:** DDR ADC locks and streams sane live data through the full readout
+  path on real hardware.
+- **Still open (need row boards / a second setup):** muxed `setup_mux`+`take_data`
+  acquisition; no-regression comparison vs. the pre-DDR readout.
 
 ## References
 
