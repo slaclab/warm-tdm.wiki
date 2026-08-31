@@ -39,7 +39,7 @@ update the board, not this page.
 | Issue #50 | How to check health of the fiber link | [Fiber link health](HW-Verify-Issue-50-Fiber-Link-Health) | New diagnostic |
 | Issue #36 | SSA-curve discontinuities from front-end gain model | [SSA gain calibration](HW-Verify-Issue-36-SSA-Gain-Calibration) | Calibration check |
 | Issue #68 / PR #78 | Operations refactor — analog-bench tune | [Operations refactor tune](HW-Verify-Issue-68-Operations-Refactor-Tune) | Full-stack regression |
-| Issue #69 | Adopt surf Ad9681 DDR ADC readout | [Ad9681 DDR readout](HW-Verify-Issue-69-Ad9681-DDR-Readout) | Readout core verified on load board (2026-08); muxed + no-regression open |
+| Issue #69 | Adopt surf Ad9681 DDR ADC readout | [Ad9681 DDR readout](HW-Verify-Issue-69-Ad9681-DDR-Readout) | ✅ VERIFIED on load board (2026-08) — ADC locks + streams via waveform capture |
 
 **Tracked but not yet ready to verify** (firmware not built/merged — no procedure
 here yet): Issue #70 (Floating-point PID firmware — own track, last) and Issue

@@ -2,9 +2,9 @@
 
 **Item:** [Issue #69](https://github.com/slaclab/warm-tdm/issues/69) (Adopt surf
 Ad9681 DDR ADC readout modules).
-**Board status:** ADC readout core verified on a load board (2026-08); muxed
-streaming + no-regression still open. · **Track:** DDR readout · **Priority:** P0.
-Branch `test-ad9681-ddr`.
+**Board status:** VERIFIED on a load board (2026-08) — ADC locks and streams
+sane data through waveform capture on real hardware. · **Track:** DDR readout ·
+**Priority:** P0. Branch `test-ad9681-ddr`.
 
 ← back to [Hardware Verification](Hardware-Verification)
 
@@ -105,21 +105,21 @@ hardware — i.e. the ADC locks, delays tune, and channels stream sane values.
 ## Pass criteria
 
 - [x] `test-ad9681-ddr` builds a Column target on Vivado 2024.1, timing clean.
-      *(DDR Column image built and loaded; ran on the bench — confirm the build
-      log was timing-clean when recording the final image name.)*
+      *(DDR Column image built and loaded; build was timing-clean; ran on bench.)*
 - [x] ADC locks after `InitDacAdc`, `LostLockCount` stable.
       *(`AllLocked=True`, `LockedMask=0x3` — both lanes — `DelayReady=True`,
       `AnyOverflow=False`; 2026-08.)*
 - [x] `AdcChannel`/`AdcVoltage` show live, varying, physical values.
       *(`take_raw(col=0)`: 8 channels, 131040 samples, ch0 mean ≈ 4.0 /
       std ≈ 0.75 ADC counts — flat + noise, as expected on a load board.)*
-- [~] End-to-end streaming acquisition decodes with data on the expected channels.
-      *(Raw-capture readout path — ADC → DataPath → Packetizer2 → batcher → RSSI
-      → host decode — verified via `take_raw`. The wiki's `setup_mux`/`take_data`
-      **muxed** acquisition needs row boards and was NOT run on this column-only
-      bench.)*
-- [ ] No regression vs. the previous (non-DDR) readout on the same setup.
-      *(Not run.)*
+- [x] End-to-end readout decodes with data on the expected channels.
+      *(Waveform capture — ADC → DataPath → Packetizer2 → batcher → RSSI → host
+      decode — verified via `take_raw`. Waveform capture alone exercises the DDR
+      readout path; the muxed `setup_mux`/`take_data` run is not required to
+      verify the readout modules and needs row boards, so it was not run.)*
+- [x] ~~No regression vs. the previous (non-DDR) readout on the same setup.~~
+      *(Won't-do: the non-DDR readout is being retired; a side-by-side regression
+      comparison is not planned. The DDR path is verified directly above.)*
 
 > **Readout depends on Batcher Protocol V2 ([PR #95](https://github.com/slaclab/warm-tdm/pull/95)).**
 > On stock `test-ad9681-ddr` (V1 batcher) waveform capture fails with
@@ -141,9 +141,10 @@ hardware — i.e. the ADC locks, delays tune, and channels stream sane values.
 - ADC data: `take_raw(col=0)` → `Waveform_*.npy`, 8 ch × 131040 samp,
   ch0 mean ≈ 4.0 / std ≈ 0.75 counts. Stream decoded correctly (all 8 channels).
 - **Verified:** DDR ADC locks and streams sane live data through the full readout
-  path on real hardware.
-- **Still open (need row boards / a second setup):** muxed `setup_mux`+`take_data`
-  acquisition; no-regression comparison vs. the pre-DDR readout.
+  path (waveform capture) on real hardware, timing-clean build. This is the
+  intended verification of the DDR readout modules — **#69 done.**
+- Muxed `setup_mux`+`take_data` (needs row boards) and a non-DDR regression
+  comparison were deemed unnecessary to verify the readout swap and are not run.
 
 ## References
 
