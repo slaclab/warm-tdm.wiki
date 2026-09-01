@@ -1,7 +1,7 @@
 # HW Verify — Issue #60: Dead-list masking drops the wrong channels
 
 **Item:** [Issue #60](https://github.com/slaclab/warm-tdm/issues/60) (Dead list bug).
-**Board status:** Needs HW Test · **Track:** Software · **Priority:** P1.
+**Board status:** ✅ Verified on load board (2026-09-01) · **Track:** Software · **Priority:** P1.
 
 ← back to [Hardware Verification](Hardware-Verification)
 
@@ -122,10 +122,29 @@ data file. The test is designed to expose that mapping directly.
 
 ## Record
 
-- Firmware build stamp + git hash, software commit, conda env:
-- Enabled columns/rows and row map used:
-- Baseline vs. masked channel lists; computed `dropped` set:
-- Pass/fail; if fail, the requested→dropped mapping table:
+**2026-09-01 — ✅ PASS (load board, no cryostat).**
+
+- **Firmware:** column board `ColumnFpgaBoard325Coord10G`, Vivado 2024.1, git
+  `0x780a85ac89e9e7f14b376a91e4d866aa1eb6258f` (= `wtj-refactor` tip), built
+  2026-09-01. Software `wtj-refactor`, conda env `warm-tdm-r615` (rogue 6.15.0).
+- **Rig:** one column FEB + load board (a row board was present in the tree but
+  its outputs were not driven into any load).
+- **Config:** `verify_dead_masks.py --setup-mux --nrow 32 --cols c0r5,c1r10,c2r20`
+  (free-running MUX, 32-row readout via `hwg.Readout(32)`).
+- **Result:** baseline = 253 of 256 `c<col>r<row>` channels streaming; the
+  requested dead set `{c0r5, c1r10, c2r20}` dropped **exactly** — nothing extra
+  dropped, nothing masked-but-still-present (5/5 checks). No mapping/bit-order
+  bug: the mask bit → (col,row) → dropped-channel correspondence is correct.
+- **Bonus:** the 253-channel stream decoded cleanly end-to-end, so this run also
+  exercises the MUX readout + BatcherV2 (`SplitterV2`) data path + `StreamReader`.
+
+**Notes for future runs**
+- The `(col,row)` channel tags come from the MUX **timing**, not from analog
+  signal, so a bare load board (row board not driving a load) is sufficient — you
+  only need `--setup-mux` + a readout row list, and `--cols` within that range.
+- `verify_dead_masks.py` now clears `RowEnableMask` to all-rows-live before the
+  baseline and on exit (no state leak between runs) and hard-fails on an empty
+  baseline instead of reporting vacuous passes.
 
 ## References
 

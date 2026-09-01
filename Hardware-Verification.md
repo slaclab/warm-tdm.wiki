@@ -33,9 +33,9 @@ update the board, not this page.
 | Item | Title | Subpage | Kind |
 |---|---|---|---|
 | Issue #24 | RS/SQ1FB/SQ1B/SSAFB power on at full scale; RS polarity | [Power-on DAC full-scale](HW-Verify-Issue-24-Power-On-DAC-Fullscale) | Firmware behavior on the bench |
-| Issue #86 | FastDacDriver drops force/override writes outside IDLE (also Issue #32) | [FastDac override race](HW-Verify-Issue-86-FastDac-Override-Race) | Confirm committed SW fix |
+| Issue #86 | FastDacDriver drops force/override writes outside IDLE (also Issue #32) | [FastDac override race](HW-Verify-Issue-86-FastDac-Override-Race) | ⚠ Bench 2026-09 — SW `stop_and_zero` insufficient: override never reaches the DAC on current FW (even at true idle); needs the RTL pending-latch (not on `wtj-refactor`) |
 | Issue #55 / PR #79 | Software TES bias waveform generator | [TES bias waveform generator](HW-Verify-Issue-55-TES-Bias-Waveform-Generator) | New feature, measure rate |
-| Issue #60 | Dead-list masking drops the wrong channels | [Dead-list masking](HW-Verify-Issue-60-Dead-List-Masking) | Bug fix / feature check |
+| Issue #60 | Dead-list masking drops the wrong channels | [Dead-list masking](HW-Verify-Issue-60-Dead-List-Masking) | ✅ VERIFIED on load board (2026-09) — masked set drops exactly, no mapping bug; `verify_dead_masks.py` |
 | Issue #50 | How to check health of the fiber link | [Fiber link health](HW-Verify-Issue-50-Fiber-Link-Health) | ✅ VERIFIED on load board (2026-08) — host-side RSSI counters; `check_link_health.py` |
 | Issue #36 | SSA-curve discontinuities from front-end gain model | [SSA gain calibration](HW-Verify-Issue-36-SSA-Gain-Calibration) | Calibration check |
 | Issue #68 / PR #78 | Operations refactor — analog-bench tune | [Operations refactor tune](HW-Verify-Issue-68-Operations-Refactor-Tune) | Full-stack regression |

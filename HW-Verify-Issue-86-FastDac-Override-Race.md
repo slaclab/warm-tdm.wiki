@@ -4,8 +4,10 @@
 (FastDacDriver drops force/override DAC writes issued outside IDLE — one-shot
 race). Also closes the loop on
 [Issue #32](https://github.com/slaclab/warm-tdm/issues/32) (SW zero'ing function).
-**Board status:** the software fix is committed on `wtj-refactor`; this bench pass
-is its remaining gate. **Track:** Firmware (with a committed SW mitigation).
+**Board status:** ⚠ In Progress — bench (2026-09-01) shows the committed SW
+mitigation is **insufficient**: the override never reaches the DAC on current
+firmware, even at true idle. The firmware pending-latch (not on `wtj-refactor`)
+is required. **Track:** Firmware (SW mitigation alone does not close it).
 
 ← back to [Hardware Verification](Hardware-Verification)
 
@@ -135,10 +137,35 @@ design doc) is needed; record the failing sequence.
 
 ## Record
 
-- Firmware build stamp + git hash, software commit (`wtj-refactor`), conda env:
-- Column module / measurement method (load board vs. readback):
-- Part 1 repro result (how often it dropped):
-- Part 2 result (zeroed reliably? cycles tested):
+**2026-09-01 — ❌ FAIL at the baseline criterion; SW mitigation insufficient.**
+
+- **Firmware:** column board `ColumnFpgaBoard325Coord10G`, Vivado 2024.1, git
+  `0x780a85ac89e9e7f14b376a91e4d866aa1eb6258f` (= `wtj-refactor` tip), built
+  2026-09-01. Software `wtj-refactor`, conda env `warm-tdm-r615`.
+- **Rig:** one column FEB + load board (column 3 excluded — hardware fault).
+  Measurement via `DacCurrentNow` readback (load-board DMM step not reached).
+- **Method:** `verify_stop_and_zero.py --diagnose --skip-cols 3` — sweeps
+  commanded override vs. actual DAC output across four states.
+- **Result (`cmd->now`, µA):** in **every** state the override register holds the
+  commanded 50 µA but the DAC output stays 0:
+  - **A** — true idle (Mode 0, run stopped, PID off): `50->0` on all channels.
+  - **B** — running, PID off: `50->0`.
+  - **C** — running, PID on: `50->0`.
+  - **D** — after `stop_and_zero`: `0->0` (trivially, since output was already 0).
+- **Interpretation:** this **fails the first pass criterion** ("a force write to a
+  running DAC moves it"). The override reaches its register but never the DAC —
+  not PID, not a run-only race: it fails even at true idle. So `stop_and_zero`'s
+  premise ("stop the run → FSM idle → override lands") does **not** hold on this
+  firmware, and its earlier emulate/readback PASS is vacuous (the DAC was never
+  nonzero). The committed SW reorder cannot close Issue #32 on its own.
+- **Root cause / next step:** the RTL `overrideWrValid` one-shot fix
+  (`docs/design/fastdac-override-race.md`, option 1 pending-latch) is **not on
+  `wtj-refactor`** — `FastDacDriver.vhd` is unchanged on the branch. This item
+  needs that firmware change + a rebuild; it cannot pass on the current bitfile.
+- **Not yet done:** drive a genuine nonzero output via the per-row RAM path
+  (a run with nonzero `FastDacMem`/servo values) to characterize whether
+  `stop_and_zero` clears a *held* bias — the override path can't create the
+  stimulus here.
 
 ## References
 
