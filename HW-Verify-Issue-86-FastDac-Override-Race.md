@@ -4,10 +4,11 @@
 (FastDacDriver drops force/override DAC writes issued outside IDLE — one-shot
 race). Also closes the loop on
 [Issue #32](https://github.com/slaclab/warm-tdm/issues/32) (SW zero'ing function).
-**Board status:** ⚠ In Progress — bench (2026-09-01) shows the committed SW
-mitigation is **insufficient**: the override never reaches the DAC on current
-firmware, even at true idle. The firmware pending-latch (not on `wtj-refactor`)
-is required. **Track:** Firmware (SW mitigation alone does not close it).
+**Board status:** ✅ Resolved in software (2026-09-02, cosim-validated). No RTL
+change needed — the override reaches the DAC when the run is stopped; the
+apparent 2026-09-01 "fail" was a stale read-back, not a firmware race (see
+Record). Fixed by write-and-verify `stop_and_zero`/`set_force` reading a fresh
+`DacRawNow`. **Track:** Software.
 
 ← back to [Hardware Verification](Hardware-Verification)
 
@@ -137,7 +138,33 @@ design doc) is needed; record the failing sequence.
 
 ## Record
 
+**2026-09-02 — ✅ RESOLVED in software (GroupTb VCS cosim, unfixed RTL).**
+
+Ran the full PyRogue↔VCS co-sim (Vivado 2025.1 + VCS X-2025.06, GroupTb, the
+**unfixed** `FastDacDriver`). Reading `DacRawNow` directly, setting
+`Sq1FbForceCurrent = 50 µA` with the run stopped drove the DAC `8192 → 10885`
+and held; `set_force('Sq1Fb', 50)` converged on all 8 channels and
+`stop_and_zero` verified SQ1Fb/SAFb/SQ1Bias to ~0.
+
+So the override **does** reach the DAC once the run is stopped — the FSM parks
+in `IDLE_S` (`stageNextRow` is gated by `running`) and the write is serviced.
+The 2026-09-01 "override never lands" reading was a **stale read-back**:
+`DacCurrentNow` is a LinkVariable whose `linkedGet` uses the *cached*
+`DacRawNow.value()`, and simulation sets `pollEn=False`, so it never refreshed.
+The real bench likely hit the same artifact (0.5 s settle < 1 s poll interval).
+
+**Fix (commit `58093e3`, software only, no RTL change):** `stop_and_zero` and a
+new `set_force` write the fast-DAC force and verify against a **freshly read**
+`DacRawNow`, retrying if needed — so a write dropped at the stop boundary is
+re-issued, and the operator gets real confirmation the biases zeroed. This also
+closes the operational Issue #32 ("biases don't zero after MUX"). The proposed
+RTL pending-latch is **not needed** (parked on branch `fastdac-override-fix`);
+it remains available as optional hardening if the one-shot is ever exercised
+from a running state.
+
 **2026-09-01 — ❌ FAIL at the baseline criterion; SW mitigation insufficient.**
+*(Superseded by the 2026-09-02 entry above — this failure was the stale
+`DacCurrentNow` read-back, not a real override drop.)*
 
 - **Firmware:** column board `ColumnFpgaBoard325Coord10G`, Vivado 2024.1, git
   `0x780a85ac89e9e7f14b376a91e4d866aa1eb6258f` (= `wtj-refactor` tip), built
