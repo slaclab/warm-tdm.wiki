@@ -8,9 +8,9 @@ See [Development and work tracking](https://github.com/slaclab/warm-tdm/blob/pre
 
 - [All outstanding hardware acceptance](https://github.com/slaclab/warm-tdm/issues?q=is%3Aissue%20is%3Aopen%20label%3Ahw-verification)
 - [Verification history](https://github.com/slaclab/warm-tdm/issues?q=is%3Aissue%20is%3Aclosed%20label%3Ahw-verification)
-- [Warm-TDM Roadmap board](https://github.com/orgs/slaclab/projects/43): use the
-  full backlog filter `is:issue is:open label:hw-verification`; add
-  `status:"Needs HW Test"` to select items ready for bench time.
+- [Hardware backlog on the board](https://github.com/orgs/slaclab/projects/43/views/2) — all open labeled acceptance issues.
+- [Ready for bench](https://github.com/orgs/slaclab/projects/43/views/3) — the same queue restricted to Needs HW Test.
+- [Verification history on the board](https://github.com/orgs/slaclab/projects/43/views/4) — closed labeled issues; consult their evidence and closure reason.
 
 The full backlog includes work under development, blocked checks and failed tests
 awaiting fixes. A move out of Needs HW Test does not remove an open acceptance
