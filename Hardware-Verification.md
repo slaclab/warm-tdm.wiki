@@ -1,56 +1,38 @@
 # Hardware Verification
 
-A worklist of Warm-TDM changes that are **code-complete but still need a pass on
-real hardware** before we can call them done, each with a step-by-step bench
-procedure. This page exists so a new team member can pick an item, follow the
-recipe, and record a clear pass/fail.
+Hardware acceptance belongs to the original feature/fix issue. A reviewed PR
+may integrate before those checks pass; its issue remains open through acceptance.
+See [Development and work tracking](https://github.com/slaclab/warm-tdm/blob/pre-release/docs/WORKFLOW.md).
 
-**How to use this page**
-1. Read [Common bench setup](#common-bench-setup) once — every procedure assumes it.
-2. Pick an item from the table below and open its subpage.
-3. Run the steps, fill in the **Pass criteria** and **Record** block, and post
-   the result on the item's GitHub issue (and flip its board status off
-   *Needs HW Test*).
+## Find work
 
-Live status is on the
-[Warm-TDM Roadmap board](https://github.com/orgs/slaclab/projects/43) — the
-items here are the ones in board status **Needs HW Test**, plus the two open PRs
-whose only remaining gate is analog-bench validation. When an item passes,
-update the board, not this page.
+- [All outstanding hardware acceptance](https://github.com/slaclab/warm-tdm/issues?q=is%3Aissue%20is%3Aopen%20label%3Ahw-verification)
+- [Verification history](https://github.com/slaclab/warm-tdm/issues?q=is%3Aissue%20is%3Aclosed%20label%3Ahw-verification)
+- [Warm-TDM Roadmap board](https://github.com/orgs/slaclab/projects/43): use the
+  full backlog filter `is:issue is:open label:hw-verification`; add
+  `status:"Needs HW Test"` to select items ready for bench time.
 
-> **Terminology:** items are referenced by GitHub type + number + title (an Issue
-> is the durable *what/why*; a PR is one *how*). See
-> [AGENTS.md](https://github.com/slaclab/warm-tdm/blob/main/AGENTS.md).
+The full backlog includes work under development, blocked checks and failed tests
+awaiting fixes. A move out of Needs HW Test does not remove an open acceptance
+issue from that backlog. Keep Priority, Track and Status on the board; this page
+does not duplicate them.
 
-> **Helper scripts:** the *software-observable* parts of some procedures are
-> automated in `software/scripts/hwtest/` (on `wtj-refactor`) — they run the
-> steps a host can judge on its own and print a PASS/FAIL checklist. Where one
-> exists it is called out at the top of the subpage. Anything needing an
-> instrument (a DMM on a load board, a scope) stays a manual step.
+## Run and record a check
 
-## Worklist
+1. Choose an owning issue and follow its acceptance procedure on a fixed candidate.
+2. Record firmware/software commits, submodules, image identity, build settings,
+   board/setup, configuration and pass/fail evidence in an issue comment.
+3. Keep failed/incomplete acceptance open and link corrective PRs. Close the issue
+   only when its acceptance is complete, or record an explicit cancellation outcome.
+4. Reference one result from related issues when the same bench run covers them.
+   Do not copy status/checklists into this wiki or PR descriptions.
 
-| Item | Title | Subpage | Kind |
-|---|---|---|---|
-| Issue #24 | RS/SQ1FB/SQ1B/SSAFB power on at full scale; RS polarity | [Power-on DAC full-scale](HW-Verify-Issue-24-Power-On-DAC-Fullscale) | Firmware behavior on the bench |
-| Issue #86 | FastDacDriver drops force/override writes outside IDLE (also Issue #32) | [FastDac override race](HW-Verify-Issue-86-FastDac-Override-Race) | ✅ RESOLVED in software (2026-09, cosim-validated) — write-and-verify `stop_and_zero`; the earlier "override never lands" reading was a stale `DacCurrentNow`. No RTL change needed; also closes Issue #32. |
-| Issue #55 / PR #79 | Software TES bias waveform generator | [TES bias waveform generator](HW-Verify-Issue-55-TES-Bias-Waveform-Generator) | New feature, measure rate |
-| Issue #60 | Dead-list masking drops the wrong channels | [Dead-list masking](HW-Verify-Issue-60-Dead-List-Masking) | ✅ VERIFIED on load board (2026-09) — masked set drops exactly, no mapping bug; `verify_dead_masks.py` |
-| Issue #50 | How to check health of the fiber link | [Fiber link health](HW-Verify-Issue-50-Fiber-Link-Health) | ✅ VERIFIED on load board (2026-08) — host-side RSSI counters; `check_link_health.py` |
-| Issue #36 | SSA-curve discontinuities from front-end gain model | [SSA gain calibration](HW-Verify-Issue-36-SSA-Gain-Calibration) | Calibration check |
-| Issue #68 / PR #78 | Operations refactor — analog-bench tune | [Operations refactor tune](HW-Verify-Issue-68-Operations-Refactor-Tune) | Full-stack regression |
-| Issue #69 | Adopt surf Ad9681 DDR ADC readout | [Ad9681 DDR readout](HW-Verify-Issue-69-Ad9681-DDR-Readout) | ✅ VERIFIED on load board (2026-08) — ADC locks + streams via waveform capture |
-
-**Tracked but not yet ready to verify** (firmware not built/merged — no procedure
-here yet): Issue #70 (Floating-point PID firmware — own track, last) and Issue
-#73 (Wire `maxRows` to tree sizing — needs the `ROW_ADDR_BITS_G` register + tree
-wiring first). Add subpages when those land and reach *Needs HW Test*.
-
----
+Existing `HW-Verify-Issue-*` URLs point to their owning issues and preserve links
+to historical procedures. Migration progress is tracked in [#97](https://github.com/slaclab/warm-tdm/issues/97).
 
 ## Common bench setup
 
-Every procedure below starts from a running server and a client. Do this once
+Most issue procedures start from a running server and a client. Do this once
 per session.
 
 ### 1. Environment
@@ -64,7 +46,7 @@ cd <warm-tdm>
 conda activate warm-tdm-r615      # rogue 6.15.x; the base warm-tdm-env is too old
 ```
 
-For **firmware** builds (only the items that need a rebuild — #69, #70) you must
+For **firmware** builds you must
 use Vivado **2024.1** (later versions cause hold-time errors):
 
 ```bash
@@ -137,15 +119,11 @@ ops.stop_and_zero()   # best-effort: ends the run, drops to manual timing, zeros
 
 ---
 
-## Recording a result
 
-For each item, capture:
+These operations-package examples require a candidate containing PR #78. Match APIs to the selected candidate.
 
-- **Firmware build stamps + git hashes** (`ops.print_hardware()`), software
-  branch/commit (`git -C <warm-tdm> describe --long --tags`), and the conda env.
-- **Which board / assembly** is on the bench (e.g. "UIUC column module,
-  assembly -01"), and the cryo vs. load-board vs. off-cryo condition.
-- The **exact config** used (enabled columns/rows, timing settings).
-- **Pass/fail against the criteria** on the subpage, with the plots or numbers.
+## Evidence format
 
-Post it as a comment on the item's issue and update the board status.
+Use the [issue evidence requirements](https://github.com/slaclab/warm-tdm/blob/pre-release/docs/WORKFLOW.md#acceptance-and-evidence).
+The common setup above is reusable guidance; candidate-specific outcomes belong
+on the issue. Match commands and device paths to the selected candidate's API.
