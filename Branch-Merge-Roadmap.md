@@ -48,6 +48,47 @@ the implementation branch open. Do not rebase.
   documentation PR #74 do not wait for this whole stack. The maxRows firmware
   work remains on #73; its issue defines the interface and acceptance.
 
+## 2026-09-15: FP-PID and resource cleanup converge into channelization
+
+This supersedes the `#87 fp-pid → #88 cleanup → channelization (#82)` sub-chain
+in the snapshot above.
+
+Investigation showed the floating-point PID / accumulator-split core (Issue #70,
+Floating-point PID firmware) is **shared history** between `fp-pid` and
+`channelization`, and that `channelization` already carries the
+resource-optimization RTL of PR #88 (Resource-optimization RTL + legacy-Python
+removal) — `GEN_PID_DEBUG_G`, the FAST_DAC BRAM path, ROW_ADDR_BITS slicing — plus
+the self-describing frame header of Issue #82 (Self-describing data frames +
+channel-layout cleanup). The float PID-debug stream needs that header: `fp-pid`'s
+interim bare-body frame cannot be decoded by the host stream reader, whereas Issue
+#82's `FormatType`-tagged 16-byte header dispatches PID_FIXED vs PID_FLOAT.
+
+Decision: **land the FP-PID firmware and the resource-optimization RTL through
+`channelization`, not as independent PRs.** PR #87 (Floating-point PID firmware)
+and PR #88 (Resource-optimization RTL + legacy-Python removal) are **superseded**
+by the channelization integration; Issue #70's hardware acceptance now rides on
+it. This avoids maintaining two divergent `AdcDspFp` forks and ships the
+tagged-frame format once instead of landing an interim format and replacing it.
+
+Enacted as a delta-reducing pair of merges on the `channelization` worktree
+(merge, not rebase):
+1. `pre-release` → `channelization` — brings the operations/tuning foundation
+   (PR #78 operations refactor, the tuning refactor, and the FAS-tune work)
+   current; near-clean (one legacy-Python file kept deleted; surf advanced to the
+   cosim floor).
+2. `fp-pid` → `channelization` — residual was the timing "logical row" rename and
+   the operations-layer fixes; conflicts confined to the rename-vs-framing core,
+   resolved by keeping channelization's framing and applying the `logicalRow`
+   naming. `USE_FLOAT_PID_G` defaults true.
+
+Ancestry verified after the merges: `pre-release` and `fp-pid` are fully contained
+in `channelization`, and `cleanup`'s only unique content (the `surf.Ad9681Readout`
+merge fix) is already reflected there. Still owed before landing: elaboration /
+synthesis (Vivado 2024.1 for the build, 2025.1 for the FP IP in simulation), the
+VHDL↔PyRogue register cross-check across the accumulator-split offset shifts, and
+the closed-loop cosim verification (Issue #90 harness). Integrated locally on the
+worktree; pending those checks and push.
+
 ## Reference branches (keep, never merge)
 
 Deliberately kept as a permanent reference; **not** merge candidates and not
