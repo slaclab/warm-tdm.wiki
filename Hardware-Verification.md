@@ -28,7 +28,7 @@ does not duplicate them.
    Do not copy status/checklists into this wiki or PR descriptions.
 
 Existing `HW-Verify-Issue-*` URLs point to their owning issues and preserve links
-to historical procedures. Migration progress is tracked in [#97](https://github.com/slaclab/warm-tdm/issues/97).
+to historical procedures. The completed tracking rollout is recorded in [#97](https://github.com/slaclab/warm-tdm/issues/97).
 
 ## Common bench setup
 
@@ -105,20 +105,34 @@ Almost every analog procedure needs an enabled set chosen **first** (see
 `docs/design/muxed-run-bringup.md`): which columns and rows participate.
 
 ```python
-group.ColTuneEnable.set([True] * 8)        # which columns participate
-group.RowMap1x32()                         # a row map appropriate to your array
-group.RowIndexOrderList.set([0, 1, 2, 3])  # logical rows to read out
+# Match the API to the selected candidate. PR #107 introduces the new names.
+if hasattr(group, "ColEnableMask"):
+    group.ColEnableMask.set(0xFF)          # columns 0–7
+else:
+    group.ColTuneEnable.set([True] * 8)   # earlier candidates
+
+group.RowMap1x32()                       # choose a map for the actual array
+if hasattr(group, "RowReadoutOrder"):
+    group.RowReadoutOrder.set([0, 1, 2, 3])
+else:
+    group.RowIndexOrderList.set([0, 1, 2, 3])
 ```
 
 ### 5. Safe state when you are done
 
 ```python
-ops.stop_and_zero()   # best-effort: ends the run, drops to manual timing, zeros
-                      # column setpoints. NOT a hardware interlock — see Issue #86.
+if not sess.stop_and_zero():
+    raise RuntimeError("Stop/zero did not complete; inspect the server log")
 ```
 
----
+This checks software/fast-DAC register behavior, not independent physical
+measurement. Row DACs are not zeroed. Match the candidate to
+[PR #107](https://github.com/slaclab/warm-tdm/pull/107)'s enabled-column fixes;
+older candidates can skip disabled columns' slow outputs. The current operations
+acceptance is on [#68](https://github.com/slaclab/warm-tdm/issues/68). [#86](https://github.com/slaclab/warm-tdm/issues/86)
+preserves the earlier race fix and its explicit acceptance-scope decision.
 
+---
 
 These operations-package examples require a candidate containing PR #78. Match APIs to the selected candidate.
 

@@ -2,92 +2,81 @@
 
 The [workflow policy](https://github.com/slaclab/warm-tdm/blob/pre-release/docs/WORKFLOW.md)
 defines integration and acceptance. Use the
-[project board](https://github.com/orgs/slaclab/projects/43) for priority and status,
-and the [owning issues](https://github.com/slaclab/warm-tdm/issues) for acceptance.
-This page records dependency decisions; it does not maintain a second status list.
+[project board](https://github.com/orgs/slaclab/projects/43) for priority and stage,
+[issues](https://github.com/slaclab/warm-tdm/issues) for unfinished work and acceptance,
+and [open PRs](https://github.com/slaclab/warm-tdm/pulls) for implementation review.
+This page explains dependencies; it does not duplicate their live checklists.
 
-## Unwinding the existing stack
+## Consolidated integration
 
-The dependency snapshot below was reconciled during [rollout #97](https://github.com/slaclab/warm-tdm/issues/97).
-It describes prerequisites, not instructions to merge a child into its parent branch.
+The operations, sensor-model and tuning foundations are recorded by
+[#78](https://github.com/slaclab/warm-tdm/pull/78),
+[#101](https://github.com/slaclab/warm-tdm/pull/101),
+[#102](https://github.com/slaclab/warm-tdm/pull/102),
+[#104](https://github.com/slaclab/warm-tdm/pull/104) and
+[#105](https://github.com/slaclab/warm-tdm/pull/105). Their acceptance decisions
+remain on the owning issues; a merged PR is not a hardware-pass claim.
 
 ```text
 pre-release
-  ├─ #78 wtj-refactor — operations foundation (#68)
-  │    ├─ sensor-wafer-sim (#98)
-  │    │    └─ fix-fas-tune (#99)
-  │    └─ #87 fp-pid (#70)
-  │         └─ #88 cleanup (#70)
-  │              └─ channelization (#82)
-  └─ #79 tes-bias-waveform (#55) — independent
+  ├─ operations follow-up #107 (ops-fixes)
+  │    └─ merge its integrated baseline into channelization
+  └─ consolidated firmware integration #106 (channelization)
+       ├─ frame/file identity and stream routing #82
+       ├─ accumulator + integer/FP PID + resource/compatibility work #70
+       └─ regression framework #90
 ```
 
-Land each prerequisite into `pre-release` after its required review and appropriate
-software/simulation/build checks. Merge `pre-release` into its dependents, resolve
-conflicts, and retarget each dependent PR to `pre-release` when its prerequisite
-has landed. Open new feature PRs against `pre-release` with prerequisite links.
-Keep hardware acceptance open on the owning issue; it does not require keeping
-the implementation branch open. Do not rebase.
+[#106](https://github.com/slaclab/warm-tdm/pull/106) supersedes the former
+[#87](https://github.com/slaclab/warm-tdm/pull/87) →
+[#88](https://github.com/slaclab/warm-tdm/pull/88) stack. Its tagged frame header
+lets the host distinguish integer and float PID data, avoiding an intermediate
+bare FP format and divergent controller implementations. Retain the old PRs as
+historical reviews; do not land them independently.
 
-- **Operations first:** #78 supplies the shared operations and stream-reading
-  foundation. Its live-array acceptance is on #68; physical stop/zero is on #86.
-- **Sensor/FAS and FP are separate continuations:** `sensor-wafer-sim` and `fp-pid`
-  both contain the operations foundation. The FAS branch contains the sensor
-  work. Sensor/FAS development does not have to wait for FP hardware acceptance.
-- **Resource cleanup follows FP:** #88 reviews the firmware/resource delta;
-  the earlier software cleanup was already delivered through #67 and #78.
-- **Channelization follows the resource interface:** #82 was based on `cleanup`
-  because its frame-builder changes interact with `GEN_PID_DEBUG_G` and the
-  matching host stream reader. This is a code dependency, not an inherited
-  hardware-before-integration gate. Verify current ancestry before landing;
-  a branch that once contained another branch may not contain its latest commits.
-- **Regression capability has its own owner:** #90 tracks the cocotb/GHDL/VCS
-  harness and its FP dependencies. Its simulation results support integration
-  decisions; they do not replace physical acceptance.
-- **Independent work can land independently:** #79, Docker PR #58 and setup
-  documentation PR #74 do not wait for this whole stack. The maxRows firmware
-  work remains on #73; its issue defines the interface and acceptance.
+The September 16 ancestry audit found all `ops-fixes` work through `5549d4c` in
+`channelization` at `fae7151`. The only unique `fp-pid` tip commit is a SURF pin
+update already superseded by the newer descendant on `channelization`; the only
+non-merge commit unique to `cleanup` corrects the ADC entity name already used
+there. These facts justify the consolidation, not automatic acceptance of the
+combined firmware. Later fixes to #107 must also reach #106.
 
-## 2026-09-15: FP-PID and resource cleanup converge into channelization
+Land coherent prerequisites into `pre-release`, merge that baseline into
+dependents, resolve conflicts and inspect the remaining diff. Do not rebase or
+merge child PRs into feature branches. Required software, simulation and Vivado
+2024.1 build checks precede integration; physical acceptance may follow on the
+owning issue. `pre-release` is not automatically a verified release candidate.
 
-This supersedes the `#87 fp-pid → #88 cleanup → channelization (#82)` sub-chain
-in the snapshot above.
+## Separate workstreams and ownership
 
-Investigation showed the floating-point PID / accumulator-split core (Issue #70,
-Floating-point PID firmware) is **shared history** between `fp-pid` and
-`channelization`, and that `channelization` already carries the
-resource-optimization RTL of PR #88 (Resource-optimization RTL + legacy-Python
-removal) — `GEN_PID_DEBUG_G`, the FAST_DAC BRAM path, ROW_ADDR_BITS slicing — plus
-the self-describing frame header of Issue #82 (Self-describing data frames +
-channel-layout cleanup). The float PID-debug stream needs that header: `fp-pid`'s
-interim bare-body frame cannot be decoded by the host stream reader, whereas Issue
-#82's `FormatType`-tagged 16-byte header dispatches PID_FIXED vs PID_FLOAT.
+| Work | Owner and design context |
+|---|---|
+| Frame identity, channels and compatibility | [#82](https://github.com/slaclab/warm-tdm/issues/82), [format contract](https://github.com/slaclab/warm-tdm/blob/channelization/firmware/common/DataChannelization.md) |
+| Integer/FP correctness, resource configurations and system/build acceptance | [#70](https://github.com/slaclab/warm-tdm/issues/70), [FP implementation evidence](https://github.com/slaclab/warm-tdm/blob/channelization/docs/plans/pid-cosim-verification/FP_FIX_IMPLEMENTATION.md) |
+| Regression tools and generated-IP qualification | [#90](https://github.com/slaclab/warm-tdm/issues/90), [native vendor bench](https://github.com/slaclab/warm-tdm/blob/channelization/firmware/simulations/AdcDspFpTb/README.md) |
+| Operations and enabled-set behavior | [#68](https://github.com/slaclab/warm-tdm/issues/68), [#83](https://github.com/slaclab/warm-tdm/issues/83), [#107](https://github.com/slaclab/warm-tdm/pull/107) |
+| Sensor-model and FAS/tuning work | [#98](https://github.com/slaclab/warm-tdm/issues/98), [#99](https://github.com/slaclab/warm-tdm/issues/99) |
+| Leading empty frame/readout-count defect | [#100](https://github.com/slaclab/warm-tdm/issues/100); parser tolerance is not a fix |
+| Runtime row-capacity discovery | [#73](https://github.com/slaclab/warm-tdm/issues/73); software row sizing alone does not complete it |
+| PID analyzer proposal | [#108](https://github.com/slaclab/warm-tdm/issues/108); independent of decoder repairs |
+| Larger RSSI segments / throughput proposal | [#109](https://github.com/slaclab/warm-tdm/issues/109); distinct from configurable window depth |
 
-Decision: **land the FP-PID firmware and the resource-optimization RTL through
-`channelization`, not as independent PRs.** PR #87 (Floating-point PID firmware)
-and PR #88 (Resource-optimization RTL + legacy-Python removal) are **superseded**
-by the channelization integration; Issue #70's hardware acceptance now rides on
-it. This avoids maintaining two divergent `AdcDspFp` forks and ships the
-tagged-frame format once instead of landing an interim format and replacing it.
+[#44](https://github.com/slaclab/warm-tdm/issues/44) owns physical gain
+interpretation; [#42](https://github.com/slaclab/warm-tdm/issues/42) and
+[#52](https://github.com/slaclab/warm-tdm/issues/52) retain their physical servo
+investigations. Model-based regressions do not close those issues.
+Multi-Group decisions (#80), tune-point persistence (#81), notebook curation
+(#56), selectable locking slope (#27), and AD5679R deferred writes (#103) remain
+separately scoped. Docker/setup PRs #58/#74 do not depend on the firmware stack;
+their own review, integration and runtime checks determine readiness.
 
-Enacted as a delta-reducing pair of merges on the `channelization` worktree
-(merge, not rebase):
-1. `pre-release` → `channelization` — brings the operations/tuning foundation
-   (PR #78 operations refactor, the tuning refactor, and the FAS-tune work)
-   current; near-clean (one legacy-Python file kept deleted; surf advanced to the
-   cosim floor).
-2. `fp-pid` → `channelization` — residual was the timing "logical row" rename and
-   the operations-layer fixes; conflicts confined to the rename-vs-framing core,
-   resolved by keeping channelization's framing and applying the `logicalRow`
-   naming. `USE_FLOAT_PID_G` defaults true.
+## Evidence and release boundary
 
-Ancestry verified after the merges: `pre-release` and `fp-pid` are fully contained
-in `channelization`, and `cleanup`'s only unique content (the `surf.Ad9681Readout`
-merge fix) is already reflected there. Still owed before landing: elaboration /
-synthesis (Vivado 2024.1 for the build, 2025.1 for the FP IP in simulation), the
-VHDL↔PyRogue register cross-check across the accumulator-split offset shifts, and
-the closed-loop cosim verification (Issue #90 harness). Integrated locally on the
-worktree; pending those checks and push.
+Use [Hardware Verification](Hardware-Verification) and a fixed candidate.
+GHDL models, generated vendor IP, full GroupTb, timing closure and bench results
+establish different properties. Old cosim passes do not transfer automatically
+to later arithmetic, model, format or configuration changes. Preserve exact
+source/IP revisions and artifacts in issue evidence.
 
 ## Reference branches (keep, never merge)
 
